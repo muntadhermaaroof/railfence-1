@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rail Fence Cipher Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/lucide.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: #e2e8f0; /* Slate 200 */
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom Scrollbar for the visualizer */
+        .rail-grid::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        .rail-grid::-webkit-scrollbar-track {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        .rail-grid::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        .rail-grid::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        
+        /* Animation classes */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <i data-lucide="shield-check" class="h-8 w-8 text-indigo-500"></i>
+                    <span class="text-xl font-bold tracking-tight text-white">RailFence<span class="text-indigo-500">Cipher</span></span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="https://github.com" target="_blank" class="text-slate-400 hover:text-white transition-colors">
+                        <i data-lucide="github" class="h-6 w-6"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-6xl">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- Left Column: Controls -->
+            <div class="space-y-6">
+                
+                <!-- Input Card -->
+                <div class="bg-slate-800 rounded-xl shadow-lg border border-slate-700 p-6">
+                    <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                        <i data-lucide="text-cursor-input" class="h-5 w-5 text-indigo-400"></i>
+                        Input Text
+                    </h2>
+                    <textarea 
+                        id="inputText" 
+                        class="w-full h-32 bg-slate-900 border border-slate-600 rounded-lg p-3 text-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all resize-none placeholder-slate-500 mono"
+                        placeholder="Type your secret message here..."></textarea>
+                    
+                    <div class="mt-4 flex flex-col sm:flex-row gap-4 items-center justify-between">
+                        <div class="w-full sm:w-auto">
+                            <label class="block text-sm font-medium text-slate-400 mb-1">Number of Rails (Height)</label>
+                            <div class="relative">
+                                <input 
+                                    type="number" 
+                                    id="railCount" 
+                                    value="3" 
+                                    min="2" 
+                                    max="20"
+                                    class="w-full sm:w-32 bg-slate-900 border border-slate-600 rounded-lg py-2 px-3 text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
+                                >
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-3 w-full sm:w-auto">
+                            <button onclick="process('encrypt')" class="flex-1 sm:flex-none bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-lg shadow-indigo-900/20">
+                                <i data-lucide="lock" class="h-4 w-4"></i> Encrypt
+                            </button>
+                            <button onclick="process('decrypt')" class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-lg shadow-emerald-900/20">
+                                <i data-lucide="unlock" class="h-4 w-4"></i> Decrypt
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Output Card -->
+                <div class="bg-slate-800 rounded-xl shadow-lg border border-slate-700 p-6 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-10">
+                        <i data-lucide="terminal" class="h-24 w-24"></i>
+                    </div>
+                    <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                        <i data-lucide="arrow-right-circle" class="h-5 w-5 text-emerald-400"></i>
+                        Result
+                    </h2>
+                    <div class="relative">
+                        <textarea 
+                            id="outputText" 
+                            readonly 
+                            class="w-full h-32 bg-slate-900/50 border border-slate-600 rounded-lg p-3 text-emerald-400 focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all resize-none mono"
+                            placeholder="Result will appear here..."></textarea>
+                        <button 
+                            onclick="copyToClipboard()"
+                            class="absolute top-2 right-2 p-2 bg-slate-700 hover:bg-slate-600 rounded-md text-slate-300 transition-colors"
+                            title="Copy to Clipboard">
+                            <i data-lucide="copy" class="h-4 w-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Info Card -->
+                <div class="bg-slate-800/50 rounded-xl border border-slate-700/50 p-6 text-sm text-slate-400">
+                    <h3 class="text-white font-semibold mb-2">How it works</h3>
+                    <p class="mb-2">The Rail Fence cipher (also called a zigzag cipher) is a classic transposition cipher. It works by writing your message on alternate lines across an imaginary "fence" of rails, and then reading off each line.</p>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Visualization -->
+            <div class="bg-slate-800 rounded-xl shadow-lg border border-slate-700 p-6 flex flex-col h-full min-h-[400px]">
+                <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                    <i data-lucide="eye" class="h-5 w-5 text-amber-400"></i>
+                    Visualization
+                </h2>
+                
+                <div id="visualizerContainer" class="flex-grow bg-slate-900 rounded-lg border border-slate-700 p-4 overflow-x-auto rail-grid flex items-center justify-center">
+                    <p class="text-slate-500 text-center italic" id="placeholderMsg">
+                        Enter text and click Encrypt/Decrypt to see the zigzag pattern here.
+                    </p>
+                    <div id="railGrid" class="hidden font-mono text-sm sm:text-base leading-none whitespace-pre select-none"></div>
+                </div>
+                
+                <div class="mt-4 flex justify-between items-center text-xs text-slate-500">
+                    <span>* Scroll horizontally to see long messages</span>
+                    <span id="charCount">0 chars</span>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="border-t border-slate-800 bg-slate-900 py-6 mt-8">
+        <div class="container mx-auto px-4 text-center text-slate-500 text-sm">
+            <p>Ready for GitHub Pages deployment.</p>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-emerald-600 text-white px-6 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
+        <i data-lucide="check-circle" class="h-5 w-5"></i>
+        <span>Copied to clipboard!</span>
+    </div>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Main Processing Function
+        function process(mode) {
+            const input = document.getElementById('inputText').value;
+            const rails = parseInt(document.getElementById('railCount').value);
+            
+            if (!input) {
+                alert("Please enter some text.");
+                return;
+            }
+            
+            if (isNaN(rails) || rails < 2) {
+                alert("Number of rails must be at least 2.");
+                return;
+            }
+
+            let result = "";
+            if (mode === 'encrypt') {
+                result = encryptRailFence(input, rails);
+                visualize(input, rails); // Visualize the plaintext pattern
+            } else {
+                result = decryptRailFence(input, rails);
+                visualize(result, rails); // Visualize the decrypted plaintext pattern
+            }
+
+            document.getElementById('outputText').value = result;
+            updateCharCount(input.length);
+        }
+
+        function encryptRailFence(text, key) {
+            if (key < 2) return text;
+            
+            let fence = Array(key).fill().map(() => []);
+            let rail = 0;
+            let dir = 1;
+
+            for (let char of text) {
+                fence[rail].push(char);
+                rail += dir;
+                if (rail === key - 1 || rail === 0) dir = -dir;
+            }
+
+            return fence.flat().join('');
+        }
+
+        function decryptRailFence(text, key) {
+            if (key < 2) return text;
+
+            let fence = Array(key).fill().map(() => Array(text.length).fill(null));
+            let rail = 0;
+            let dir = 1;
+
+            // Mark the zigzag path with '*'
+            for (let i = 0; i < text.length; i++) {
+                fence[rail][i] = '*';
+                rail += dir;
+                if (rail === key - 1 || rail === 0) dir = -dir;
+            }
+
+            // Fill the path with the ciphertext
+            let index = 0;
+            for (let r = 0; r < key; r++) {
+                for (let c = 0; c < text.length; c++) {
+                    if (fence[r][c] === '*' && index < text.length) {
+                        fence[r][c] = text[index++];
+                    }
+                }
+            }
+
+            // Read off the zigzag path
+            let result = '';
+            rail = 0;
+            dir = 1;
+            for (let i = 0; i < text.length; i++) {
+                result += fence[rail][i];
+                rail += dir;
+                if (rail === key - 1 || rail === 0) dir = -dir;
+            }
+
+            return result;
+        }
+
+        function visualize(text, key) {
+            const container = document.getElementById('visualizerContainer');
+            const placeholder = document.getElementById('placeholderMsg');
+            const grid = document.getElementById('railGrid');
+
+            placeholder.classList.add('hidden');
+            grid.classList.remove('hidden');
+            container.classList.remove('items-center', 'justify-center'); // Allow scrolling
+            
+            // Build the grid logic for display
+            let matrix = Array(key).fill().map(() => Array(text.length).fill(' '));
+            let rail = 0;
+            let dir = 1;
+
+            // Fill matrix with characters in zigzag
+            for (let i = 0; i < text.length; i++) {
+                matrix[rail][i] = text[i];
+                rail += dir;
+                if (rail === key - 1 || rail === 0) dir = -dir;
+            }
+
+            // Generate HTML
+            let html = '';
+            for (let r = 0; r < key; r++) {
+                let rowHtml = '';
+                for (let c = 0; c < text.length; c++) {
+                    const char = matrix[r][c];
+                    if (char !== ' ') {
+                        // Highlighted character
+                        rowHtml += `<span class="inline-flex items-center justify-center w-8 h-8 m-1 rounded-full bg-indigo-500/20 text-indigo-300 font-bold border border-indigo-500/30 shadow-sm fade-in">${char}</span>`;
+                    } else {
+                        // Empty rail spot (dot)
+                        rowHtml += `<span class="inline-flex items-center justify-center w-8 h-8 m-1 text-slate-700 select-none">·</span>`;
+                    }
+                }
+                html += `<div class="flex">${rowHtml}</div>`;
+            }
+            
+            grid.innerHTML = html;
+        }
+
+        function copyToClipboard() {
+            const copyText = document.getElementById("outputText");
+            
+            // Use legacy method for iframe compatibility or modern API if available
+            copyText.select();
+            copyText.setSelectionRange(0, 99999);
+            document.execCommand("copy");
+            
+            showToast();
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function updateCharCount(count) {
+            document.getElementById('charCount').textContent = `${count} chars`;
+        }
+    </script>
+</body>
+</html>
